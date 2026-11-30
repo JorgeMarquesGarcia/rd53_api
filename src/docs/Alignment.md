@@ -2,6 +2,15 @@
 **Fecha: 14 de octubre de 2026**
 **Datos de referencia:** `Run000401_Physics_Board000.root` (unas 20 h de rayos cósmicos)
 
+> **Actualización 30/11/2026 — distancias Z medidas.** Las distancias del "diseño 3D"
+> (4.6 / 19.0 mm) correspondían a la primera versión, con columnas de 15 mm; las montadas
+> tienen 20 mm. Medidas con calibre sobre el montaje: **d₀₁ ≈ 10.0 mm, d₁₂ ≈ 24.0 mm**
+> (total 34.0 mm, f = 0.294), dentro del IC 95 % del ajuste con tracks (f ∈ [0.288, 0.322]).
+> El código usa ahora las distancias medidas. Reajustado el alineamiento XY con f = 0.294:
+> H0 total (+26.5, +34.5) px; mínima norma H0 (+8, +11), H1 (−12, −15), H2 (+3, +5) px;
+> RMS 2.0 px; leave-one-out 4.5 / 2.8 px (media / mediana). El resto del documento es el
+> registro original del 14/10 y conserva los valores de entonces.
+
 ---
 
 ## Índice
@@ -395,11 +404,11 @@ u otra solo cambia el dibujo, no la rectitud de los tracks.
 | Parámetro | Valor | Origen |
 |---|---|---|
 | Giro de H0 (`rotation`) | 180° | Datos (sección 5.3) + confirmación en hardware |
-| `Z_GAP_LAYER_0_1` | 7.3 mm | Ajuste con tracks (diseño: 4.6 mm) |
-| `Z_GAP_LAYER_1_2` | 16.3 mm | Ajuste con tracks (diseño: 19.0 mm) |
-| `LAYER_ALIGNMENT[0]` (H0) | (+8, +11) px | Ajuste con tracks, reparto de mínima norma |
+| `Z_GAP_LAYER_0_1` | 10.0 mm | Medida con calibre (ajuste con tracks: 10.6 mm) — actualizado 30/11 |
+| `Z_GAP_LAYER_1_2` | 24.0 mm | Medida con calibre (ajuste con tracks: 23.4 mm) — actualizado 30/11 |
+| `LAYER_ALIGNMENT[0]` (H0) | (+8, +11) px | Ajuste con tracks (f = 0.294), reparto de mínima norma |
 | `LAYER_ALIGNMENT[1]` (H1) | (−12, −15) px | Ídem |
-| `LAYER_ALIGNMENT[2]` (H2) | (+4, +5) px | Ídem |
+| `LAYER_ALIGNMENT[2]` (H2) | (+3, +5) px | Ídem (era (+4, +5) con f = 0.311) |
 
 ### 9.2 API de geometría
 
