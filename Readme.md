@@ -58,7 +58,6 @@ src/
 ├── docs/          Design documentation
 └── test/          Tests and manual run scripts
 Docker/            Dockerfile and launch scripts
-Docs/              Ph2_ACF v6-02 reference README
 ```
 
 ## Documentation
@@ -67,8 +66,12 @@ Docs/              Ph2_ACF v6-02 reference README
 - [`src/docs/STATE_MACHINE.md`](src/docs/STATE_MACHINE.md) and [`src/docs/StateMachine_architecture.md`](src/docs/StateMachine_architecture.md): orchestration state machine.
 - [`src/docs/Alignment.md`](src/docs/Alignment.md): telescope geometry and alignment with cosmic tracks.
 - [`Docker/README.md`](Docker/README.md): container build and launch.
-- [`Docs/README_Ph2_ACF_v6-02.md`](Docs/README_Ph2_ACF_v6-02.md): Ph2_ACF reference.
+- Ph2_ACF: [official documentation](https://ph2acf.docs.cern.ch/) and [repository](https://gitlab.cern.ch/cms_tk_ph2/Ph2_ACF) (tag `v6-02`).
 
 ## Author
 
 Jorge Marqués García — University of Zaragoza.
+
+## License
+
+Released under the [MIT License](LICENSE).
