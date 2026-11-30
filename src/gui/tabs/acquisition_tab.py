@@ -681,7 +681,7 @@ class AcquisitionTab(QWidget):
         self._lbl_scan_time = QLabel("Scan time (s):")
         scan_time_row.addWidget(self._lbl_scan_time)
         self._scan_time = QSpinBox()
-        self._scan_time.setRange(1, 3600)
+        self._scan_time.setRange(1, 18000)
         self._scan_time.setValue(30)
         self._scan_time.setMaximumWidth(80)
         scan_time_row.addWidget(self._scan_time)

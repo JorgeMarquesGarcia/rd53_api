@@ -9,7 +9,7 @@ Sin dependencias externas, para poder importarlo desde cualquier capa sin ciclos
 Sistema de coordenadas global, en píxeles:
     X = columna global, Y = fila global, con origen en la esquina del chip
     lane 0 de las capas 2x2.
-    Z = posición del plano, en mm desde la capa Z=0 (diseño 3D del telescopio).
+    Z = posición del plano, en mm desde la capa Z=0 (medida sobre el montaje).
 
 Un chip montado girado 180° en su plano ocupa el mismo rectángulo, pero su
 píxel local (fila, columna) cae en (SENSOR_ROWS-1-fila, SENSOR_COLS-1-columna)
@@ -103,18 +103,20 @@ def _layer(label: str, hybrid: int, rd53_offset: int, z_pos: float,
     }
 
 
-# Separación entre planos, ajustada con los 10 tracks de 3 planos del
-# Run000401 (20 h de cósmicos) junto con LAYER_ALIGNMENT. Los tracks rectos
-# solo miden la proporción d01/d12 = 0.45 ± 0.02, así que se mantiene la
-# distancia total del diseño 3D (23.6 mm). El diseño 3D da 4.6 y 19.0 mm
-# (proporción 0.24), que deja residuos claramente mayores.
-Z_GAP_LAYER_0_1 = 7.3    # mm
-Z_GAP_LAYER_1_2 = 16.3   # mm
+# Separación entre sensores, medida con calibre sobre el montaje (30/11/2026):
+# columnas de 20 mm de altura útil (alargadas desde los 15 mm del diseño 3D
+# inicial para dejar paso al cableado). Los tracks rectos solo miden la
+# proporción f = d01/(d01+d12): el ajuste con los 10 tracks de 3 planos del
+# Run000401 da f = 0.311 (IC 95 % [0.288, 0.322]) y la medida da
+# f = 10.0/34.0 = 0.294, dentro del intervalo. Las posiciones del diseño
+# inicial (4.6 y 19.0 mm, f = 0.195) dejan residuos claramente mayores.
+Z_GAP_LAYER_0_1 = 10.0   # mm
+Z_GAP_LAYER_1_2 = 24.0   # mm
 
 # Alineamiento de cada capa (fila, columna), en píxeles de 50 µm, ajustado
-# junto con las distancias Z con los mismos tracks.
+# con los mismos tracks y las distancias Z medidas (f = 0.294).
 # Con 3 planos solo se mide el desalineo relativo: los tracks piden que la
-# capa Z=0 se mueva (+27, +35) px = (1.35, 1.75) mm respecto a las 2x2 (±1 px
+# capa Z=0 se mueva (+26, +34) px = (1.3, 1.7) mm respecto a las 2x2 (±1 px
 # en filas, ±3 px en columnas). Una traslación o inclinación común de todo el
 # telescopio no cambia ningún residuo, así que ese desalineo se reparte entre
 # las tres capas de la forma que menos aleja cada hit de su píxel nominal
@@ -122,7 +124,7 @@ Z_GAP_LAYER_1_2 = 16.3   # mm
 LAYER_ALIGNMENT: dict[int, tuple[int, int]] = {
     0: (8, 11),
     1: (-12, -15),
-    2: (4, 5),
+    2: (3, 5),
 }
 
 DETECTOR_LAYOUT: dict[int, dict] = {
