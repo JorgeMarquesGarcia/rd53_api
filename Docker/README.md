@@ -1,59 +1,69 @@
-# Lab Framework — Docker multiplataforma
+# RD53A Framework — Docker multiplataforma
 
-## Estructura de archivos
+Imagen única (AlmaLinux 9) para el laboratorio (Linux) y para desarrollo (Windows). Solo cambia el script de arranque.
+
+## Ficheros
 
 ```
-├── Dockerfile          # Imagen única para Windows y Linux
-├── requirements.txt    # Dependencias Python
-├── run_linux.sh        # Arranque en el laboratorio (Linux)
-└── run_windows.bat     # Arranque en Windows (Docker Desktop + VcXsrv)
+Docker/
+├── Dockerfile            # Imagen AlmaLinux 9 con ROOT, uHAL/IPbus, PyQt5 y dependencias de Ph2_ACF
+├── requirements.txt      # Dependencias Python
+├── run_docker_linux.sh   # Arranque en el laboratorio (Linux, con acceso a hardware)
+└── run_windows.bat       # Arranque en Windows (Docker Desktop + VcXsrv, sin hardware)
 ```
+
+Lo que se versiona y reproduce es la **imagen**. Los scripts de arranque son ejemplos de cómo lanzarla en cada equipo: montan el directorio desde el que se ejecutan como `/app`, así que hay que adaptarlos a la estructura de carpetas de cada máquina (dónde están Ph2_ACF y este framework). La ruta de Ph2_ACF y del XML se indica después en la pestaña Config de la GUI.
 
 ---
 
-## ⚠️ Prerrequisitos antes de construir
+## 1. Prerrequisito: Protobuf
 
-**IMPORTANTE:** Debes descargar Protobuf manualmente y colocarlo en la misma carpeta que el Dockerfile.
+El Dockerfile compila Protobuf 3.21.12 a partir del tarball, que debe estar en la carpeta `Docker/`:
 
 ```bash
-cd ReDocker
+cd Docker
 wget https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protobuf-3.21.12.tar.gz
 ```
 
-Sin `protobuf-3.21.12.tar.gz` en esta carpeta, la construcción de la imagen fallará.
+Sin `protobuf-3.21.12.tar.gz` en esta carpeta, la construcción falla. No lo subas al repositorio.
 
----
+## 2. Construir la imagen
 
-## Construir la imagen
+Desde la carpeta `Docker/`:
 
 ```bash
 docker build -t lab-framework:latest .
 ```
 
-La imagen es la **misma** en los dos sitios — solo cambia cómo se arranca.
+## 3. Ph2_ACF
+
+Ph2_ACF **v6-02** (`https://gitlab.cern.ch/cms_tk_ph2/Ph2_ACF.git`) va en `Ph2_ACF/` y se compila dentro del contenedor la primera vez. Instrucciones oficiales: <https://ph2acf.docs.cern.ch/general/ph2acf_install/>.
 
 ---
 
-## Uso en Linux (laboratorio)
+## 4. Uso en Linux (laboratorio)
+
+Desde la carpeta que contiene el `setup.sh` de Ph2_ACF (el script hace `source setup.sh` en `/app`):
 
 ```bash
-chmod +x run_linux.sh
-./run_linux.sh                        # usa el directorio actual como /app
-./run_linux.sh lab-framework:latest /ruta/a/tu/proyecto
+chmod +x Docker/run_docker_linux.sh
+./Docker/run_docker_linux.sh                    # imagen por defecto: lab-framework:latest
+./Docker/run_docker_linux.sh mi-imagen:tag      # otra imagen
 ```
 
-El script hace `xhost +local:docker` automáticamente para que el contenedor
-pueda abrir ventanas en tu pantalla.
+El script:
+- Ejecuta `xhost +local:docker` para que el contenedor pueda abrir ventanas.
+- Usa `--privileged`, monta `/dev/bus/usb` y `--network host` para acceder al hardware (FC7 por IPbus).
+- Monta `/home/usuario/.rd53a_gui` como `/config` (preferencias de la GUI y caché de matplotlib). **Ajusta esa ruta** al usuario del equipo.
+- Carga el entorno de Ph2_ACF (`source setup.sh`) y abre una shell en `/app`.
 
----
+## 5. Uso en Windows (Docker Desktop)
 
-## Uso en Windows (Docker Desktop)
+Docker Desktop **no expone USB** al contenedor: en Windows se puede usar la GUI y el análisis offline, pero no el DAQ con hardware real.
 
-### Prerequisito: servidor X11
+### Servidor X11
 
-Instala **VcXsrv**: https://sourceforge.net/projects/vcxsrv/
-
-Lánzalo con estas opciones:
+Instala **VcXsrv**: <https://sourceforge.net/projects/vcxsrv/> y lánzalo con:
 1. **Multiple windows**
 2. Display number: **0**
 3. Start no client
@@ -61,15 +71,26 @@ Lánzalo con estas opciones:
 
 ### Arrancar el contenedor
 
-Haz doble clic en `run_windows.bat` o ejecuta desde PowerShell:
+Desde la carpeta del proyecto, en PowerShell:
 
 ```powershell
-.\run_windows.bat
+.\Docker\run_windows.bat
 ```
 
 ---
 
-## Variables de entorno importantes
+## 6. Lanzar la GUI
+
+Dentro del contenedor:
+
+```bash
+cd /app
+python3 -m src.gui.app
+```
+
+---
+
+## Variables de entorno de la imagen
 
 | Variable | Valor | Propósito |
 |---|---|---|
@@ -77,22 +98,10 @@ Haz doble clic en `run_windows.bat` o ejecuta desde PowerShell:
 | `CACTUSROOT` | `/opt/cactus` | FindCACTUS.cmake |
 | `CMAKE_PREFIX_PATH` | `$CACTUSROOT:$ROOTSYS` | CMake genérico |
 | `PYTHONPATH` | `/usr/lib64/root` | PyROOT |
-| `DISPLAY` | Pasado en runtime | GUI X11 |
 | `QT_X11_NO_MITSHM` | `1` | Compatibilidad PyQt5 en Docker |
-
----
-
-## Notas sobre hardware (USB / IPbus)
-
-- **Linux (lab):** el script usa `--privileged` y monta `/dev/bus/usb`.
-  Si no necesitas acceso a hardware desde el contenedor, elimina esas líneas.
-- **Windows:** Docker Desktop **no expone USB** al contenedor.
-  Para trabajar con hardware real usa siempre el lab directamente.
-
----
+| `LIBGL_ALWAYS_INDIRECT` | `1` | OpenGL por X11 remoto |
+| `DISPLAY` | Se pasa al arrancar | GUI X11 |
 
 ## Usuario dentro del contenedor
 
-La imagen crea un usuario `labuser` (sin contraseña, con sudo).
-Si tu `setup.sh` necesita **root** para acceder a hardware, comenta el bloque
-`useradd` en el Dockerfile y el contenedor arrancará como root.
+La imagen crea el usuario `labuser` (sin contraseña, con sudo). En Linux el script arranca con el UID/GID del usuario del host (`--user $(id -u):$(id -g)`) para que los ficheros creados en `/app` no queden como root. Si necesitas root para el hardware, comenta el bloque `useradd` del Dockerfile.
